@@ -21,6 +21,8 @@ std::vector<std::string> splitByCRLF(const std::string &input) {
   size_t start = 0;
   size_t pos;
 
+  std::cout<<input<<std::endl;
+
   while ((pos = input.find("\r\n", start)) != std::string::npos) {
     result.push_back(input.substr(start, pos - start));
     start = pos + 2; // пропустити \r\n

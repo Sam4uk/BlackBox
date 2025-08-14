@@ -35,13 +35,24 @@ int main(int argc, char **argv)
   spdlog::trace("{}", "ЮСБ підключено");
   // spdlog::trace("{}", "Відкриваю пристрій");
   // spdlog::critical(getPortPath(2));
+  GPSData gps;
   {
+    // if no gps on gps
+
     QuectelAT quectel(getPortPath(2));
-    GPSData gps;
-    std::string resp{quectel.getResponse("AT+QGPSLOC?")};
-    if (resp != "")
-      gps = parseQGPSLOC(resp);
-    std::cout << IGSname(gps.timestamp,"raspberry",15,"DR2");
+    std::string resp; //{quectel.getResponse("AT+QGPSLOC?")};
+    do {
+      std::this_thread::sleep_for(std::chrono::milliseconds(500));
+      resp = quectel.getResponse("AT+QGPSLOC?");
+    } while (resp == "");
+    // if (resp != "")
+    gps = parseQGPSLOC(resp);
+    // std::cout << IGSname(gps.timestamp,"raspberry",15,"DR2");
+  }
+  IGSfile log(gps.timestamp, "PILOT_ID", "DR2");
+
+  for (int i{0}; i < 100; i++) {
+    log.put();
   }
 
   // for (;;) { // головний цикл
